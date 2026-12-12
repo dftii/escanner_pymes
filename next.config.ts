@@ -24,7 +24,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // playwright-core se carga solo con ENABLE_HEADLESS=true y no debe empaquetarse.
-  serverExternalPackages: ['playwright-core'],
+  serverExternalPackages: ['playwright-core', '@react-pdf/renderer'],
   reactStrictMode: true,
   async headers() {
     return [

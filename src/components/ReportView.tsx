@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { sortBySeverity } from '@/lib/findings';
 import { formatDate, mailtoHref, summaryText, type ReportData } from '@/lib/report';
 import { encodeReport, shareUrl } from '@/lib/share';
+import { pdfFileName } from '@/lib/pdfFileName';
 import { GRADE_NAMES, CATEGORY_NAMES } from '@/lib/labels';
 import { scoreReport } from '@/lib/scoring';
 import { CATEGORIES } from '@/lib/types';
@@ -70,6 +71,32 @@ export function ReportView({
     }
   };
 
+  const [pdfBusy, setPdfBusy] = useState(false);
+  /** PDF ejecutivo generado en el servidor; si falla, la vista de impresión del navegador. */
+  const downloadPdf = async () => {
+    setPdfBusy(true);
+    try {
+      const res = await fetch('/api/report/pdf', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ report, locale }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      const url = URL.createObjectURL(await res.blob());
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = pdfFileName(report);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    } catch {
+      window.print();
+    } finally {
+      setPdfBusy(false);
+    }
+  };
+
   const copyLink = async () => {
     try {
       const url = shareUrl(window.location.origin, await encodeReport(report), locale);
@@ -128,10 +155,12 @@ export function ReportView({
         <div className="flex flex-col gap-2 print:hidden">
           <button
             type="button"
-            onClick={() => window.print()}
-            className="press bg-brand-700 hover:bg-brand-900 rounded-lg px-4 py-2 font-semibold text-white"
+            onClick={downloadPdf}
+            disabled={pdfBusy}
+            aria-busy={pdfBusy}
+            className="press bg-brand-700 hover:bg-brand-900 rounded-lg px-4 py-2 font-semibold text-white disabled:cursor-wait disabled:opacity-70"
           >
-            {t.downloadPdf}
+            {pdfBusy ? t.pdfGenerating : t.downloadPdf}
           </button>
           <button
             type="button"

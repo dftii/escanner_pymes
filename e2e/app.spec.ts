@@ -406,3 +406,17 @@ test.describe('plan de acción y riesgo legal', () => {
     await expect(page.locator('#f-email-dmarc').getByText('Riesgo para el negocio')).toBeVisible();
   });
 });
+
+test('PDF ejecutivo: se descarga desde el servidor', async ({ page }) => {
+  await mockScan(page, () => report('minegocio.es', SAMPLE));
+  await page.goto('/');
+  await scan(page, 'minegocio.es');
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Descargar PDF' }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe('informe-minegocio.es-2026-11-24.pdf');
+  const path = await download.path();
+  const { readFileSync } = await import('node:fs');
+  expect(readFileSync(path!).subarray(0, 5).toString()).toBe('%PDF-');
+});
