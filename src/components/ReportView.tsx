@@ -14,6 +14,7 @@ import { ComparisonTable, CompetitorCompare } from './Comparison';
 import { CountUp } from './CountUp';
 import { FindingItem } from './FindingItem';
 import { useLocale, useUi } from './LocaleProvider';
+import { TechHandoff } from './TechHandoff';
 import { stagger } from './Motion';
 
 export type SaveState = 'unavailable' | 'unsaved' | 'saved' | 'error';
@@ -252,6 +253,7 @@ export function ReportView({
       </ul>
 
       <ActionPlan report={report} />
+      <TechHandoff report={report} />
 
       {CATEGORIES.map((c) => {
         const findings = sortBySeverity(report.findings.filter((f) => f.category === c));

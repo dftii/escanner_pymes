@@ -420,3 +420,24 @@ test('PDF ejecutivo: se descarga desde el servidor', async ({ page }) => {
   const { readFileSync } = await import('node:fs');
   expect(readFileSync(path!).subarray(0, 5).toString()).toBe('%PDF-');
 });
+
+test('enviar a mi informático: WhatsApp, correo y Markdown', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await mockScan(page, () => report('minegocio.es', SAMPLE));
+  await page.goto('/');
+  await scan(page, 'minegocio.es');
+  const section = page.getByRole('region', { name: 'Enviar a mi informático' });
+  await expect(section).toBeVisible();
+
+  const wa = await section.getByRole('link', { name: 'WhatsApp' }).getAttribute('href');
+  expect(wa).toMatch(/^https:\/\/wa\.me\/\?text=/);
+  expect(decodeURIComponent(wa!)).toContain('Tareas de seguridad para minegocio.es');
+  const mail = await section.getByRole('link', { name: 'Correo' }).getAttribute('href');
+  expect(decodeURIComponent(mail!)).toContain('subject=Tareas de seguridad para minegocio.es');
+
+  await section.getByRole('button', { name: 'Copiar en Markdown' }).click();
+  await expect(section.getByText('Tareas copiadas.')).toBeVisible();
+  const md = await page.evaluate(() => navigator.clipboard.readText());
+  expect(md).toContain('# Tareas de seguridad para minegocio.es');
+  expect(md).toContain('`email.dmarc`');
+});

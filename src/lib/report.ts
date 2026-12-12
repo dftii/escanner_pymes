@@ -96,9 +96,12 @@ export const MAILTO_MAX = 1900;
  * es muy largo, se recorta y se avisa de que el PDF tiene el informe completo.
  */
 export function mailtoHref(report: ReportData, to = '', locale: Locale = 'es'): string {
-  const subject = MSG[locale].title(report.domain);
+  return buildMailto(MSG[locale].title(report.domain), summaryText(report, locale), to, locale);
+}
+
+/** Enlace mailto con el cuerpo recortado por líneas si no cabe. */
+export function buildMailto(subject: string, full: string, to = '', locale: Locale = 'es'): string {
   const head = `mailto:${encodeURIComponent(to.trim())}?subject=${encodeURIComponent(subject)}&body=`;
-  const full = summaryText(report, locale);
   const encoded = encodeURIComponent(full);
   if (head.length + encoded.length <= MAILTO_MAX) return head + encoded;
 
