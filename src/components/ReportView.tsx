@@ -8,6 +8,7 @@ import { GRADE_NAMES, CATEGORY_NAMES } from '@/lib/labels';
 import { scoreReport } from '@/lib/scoring';
 import { CATEGORIES } from '@/lib/types';
 import { GradeBadge, ScoreRing } from './Badges';
+import { ActionPlan } from './ActionPlan';
 import { ComparisonTable, CompetitorCompare } from './Comparison';
 import { CountUp } from './CountUp';
 import { FindingItem } from './FindingItem';
@@ -220,6 +221,8 @@ export function ReportView({
           );
         })}
       </ul>
+
+      <ActionPlan report={report} />
 
       {CATEGORIES.map((c) => {
         const findings = sortBySeverity(report.findings.filter((f) => f.category === c));

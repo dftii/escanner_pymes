@@ -147,6 +147,17 @@ export const UI = messages({
     glossaryDescription:
       'Qué significan SSL, HSTS, CSP, SPF, DKIM, DMARC, RGPD y otros términos del informe de seguridad, explicado sin tecnicismos.',
     // Preguntas frecuentes
+    actionPlan: 'Plan de acción',
+    actionPlanLead: 'Por dónde empezar, ordenado por importancia y esfuerzo.',
+    planCritical: 'Críticos: lo primero',
+    planQuick: 'Arreglos rápidos (unos 15 minutos)',
+    planLater: 'Después',
+    planEmpty: 'No hay nada urgente que arreglar. ¡Buen trabajo!',
+    effortQuick: '≈ 15 min',
+    effortMedium: '≈ 1 h',
+    effortExpert: 'Técnico',
+    legalTitle: 'Qué dice la ley',
+    businessRiskTitle: 'Riesgo para el negocio',
     faqTitle: 'Preguntas frecuentes',
   },
   ca: {
@@ -283,6 +294,17 @@ export const UI = messages({
     glossaryIntro: "Els termes de l'informe, explicats sense tecnicismes.",
     glossaryDescription:
       "Què volen dir SSL, HSTS, CSP, SPF, DKIM, DMARC, RGPD i altres termes de l'informe de seguretat, explicat sense tecnicismes.",
+    actionPlan: "Pla d'acció",
+    actionPlanLead: 'Per on començar, ordenat per importància i esforç.',
+    planCritical: 'Crítics: el primer',
+    planQuick: 'Arranjaments ràpids (uns 15 minuts)',
+    planLater: 'Després',
+    planEmpty: 'No hi ha res urgent per arreglar. Bona feina!',
+    effortQuick: '≈ 15 min',
+    effortMedium: '≈ 1 h',
+    effortExpert: 'Tècnic',
+    legalTitle: 'Què diu la llei',
+    businessRiskTitle: 'Risc per al negoci',
     faqTitle: 'Preguntes freqüents',
   },
   en: {
@@ -418,6 +440,17 @@ export const UI = messages({
     glossaryIntro: 'The terms used in the report, explained without jargon.',
     glossaryDescription:
       'What SSL, HSTS, CSP, SPF, DKIM, DMARC, GDPR and other terms in the security report mean, explained without jargon.',
+    actionPlan: 'Action plan',
+    actionPlanLead: 'Where to start, ordered by importance and effort.',
+    planCritical: 'Critical: do these first',
+    planQuick: 'Quick wins (about 15 minutes)',
+    planLater: 'Next',
+    planEmpty: 'Nothing urgent to fix. Good job!',
+    effortQuick: '≈ 15 min',
+    effortMedium: '≈ 1 h',
+    effortExpert: 'Technical',
+    legalTitle: 'What the law says',
+    businessRiskTitle: 'Business risk',
     faqTitle: 'Frequently asked questions',
   },
 });

@@ -50,7 +50,7 @@ test('análisis completo: progreso, nota, hallazgos y registro DNS recomendado',
   expect(calls).toEqual([{ domain: 'minegocio.es', consent: true }]);
   await expect(page.locator('#informe-titulo')).toHaveText('minegocio.es');
   await expect(page.getByText(/Nota global: /)).toBeVisible();
-  await expect(page.getByText('Falta la política DMARC')).toBeVisible();
+  await expect(page.locator('#f-email-dmarc').getByText('Falta la política DMARC')).toBeVisible();
 
   // El registro recomendado se copia tal cual.
   const box = page.locator('text=Registro recomendado').locator('..');
@@ -378,5 +378,31 @@ test.describe('fluidez', () => {
       .first()
       .evaluate((el) => getComputedStyle(el).animationName);
     expect(anim).toBe('none');
+  });
+});
+
+test.describe('plan de acción y riesgo legal', () => {
+  test('el plan agrupa por prioridad, enlaza a cada hallazgo y muestra la ley', async ({
+    page,
+  }) => {
+    await mockScan(page, () =>
+      report('minegocio.es', [
+        ...SAMPLE,
+        finding('privacy.cookies', 'privacy', 'fail', { title: 'Cookies sin permiso' }),
+      ]),
+    );
+    await page.goto('/');
+    await scan(page, 'minegocio.es');
+    const plan = page.getByRole('region', { name: 'Plan de acción' });
+    await expect(plan.getByRole('heading', { name: 'Críticos: lo primero' })).toBeVisible();
+    await expect(plan.getByRole('link', { name: /Falta la política DMARC/ })).toHaveAttribute(
+      'href',
+      '#f-email-dmarc',
+    );
+    await expect(plan.getByText('Arreglos rápidos (unos 15 minutos)')).toBeVisible();
+    const cookies = page.locator('#f-privacy-cookies');
+    await expect(cookies.getByText('Qué dice la ley')).toBeVisible();
+    await expect(cookies.getByText(/LSSI-CE, art\. 22\.2/)).toBeVisible();
+    await expect(page.locator('#f-email-dmarc').getByText('Riesgo para el negocio')).toBeVisible();
   });
 });

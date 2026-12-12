@@ -116,6 +116,10 @@ Con `200` la respuesta es `application/x-ndjson`, con un evento JSON por línea 
 
 ## Informe
 
+**Plan de acción** (`src/lib/actionPlan.ts`): los fallos y avisos se ordenan por peso, gravedad y esfuerzo (`quick` ≈ 15 min, `medium` ≈ 1 h, `expert`) en tres grupos: **críticos** (fallos de peso ≥ 3), **arreglos rápidos** y **después**. Cada elemento enlaza a su hallazgo.
+
+**Qué dice la ley** (`src/lib/data/legal.ts`): los hallazgos con implicación legal muestran la norma (LSSI-CE arts. 10 y 22.2, RGPD arts. 13, 32, 33-34), la exposición máxima y qué significa para el negocio; los de suplantación o hackeo, el riesgo económico. Son cuantías máximas y orientativas, con aviso de que no es asesoramiento legal. Se calculan a partir del id del hallazgo, así que funcionan también con informes guardados o compartidos.
+
 **Registros recomendados** (`src/lib/dnsRecords.ts`): cuando SPF o DMARC fallan, el hallazgo trae el registro TXT exacto (`records`), con botones para copiar el nombre y el valor:
 
 - SPF: `-all` si el dominio no tiene correo; el `include:` del proveedor detectado por los MX (Google, Microsoft 365, Zoho, OVH, IONOS, Hostinger, GoDaddy, Proton) o `mx` si no se conoce; si ya hay uno o varios, se unen sus mecanismos en uno solo terminado en `~all`. Con demasiadas consultas no se propone nada: hay que decidir qué quitar.
