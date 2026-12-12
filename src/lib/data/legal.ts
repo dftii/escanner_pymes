@@ -151,6 +151,7 @@ const KIND_BY_ID: Record<string, Kind> = {
   'ssl.redirect': 'security',
   'ssl.expiry': 'security',
   'ssl.untrusted': 'security',
+  'headers.cookie_flags': 'security',
   'email.spf': 'spoofing',
   'email.dmarc': 'spoofing',
   'headers.cms': 'hijack',

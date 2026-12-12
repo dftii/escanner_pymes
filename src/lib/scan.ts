@@ -2,6 +2,12 @@ import { checkEmailDns } from './checks/emailDns';
 import { analyzeEmailExposure, fetchRelatedPages } from './checks/emailExposure';
 import { checkCms } from './checks/cms';
 import { checkHeaders } from './checks/headers';
+import {
+  checkCaa,
+  checkCookieFlags,
+  checkMailTransport,
+  checkSecurityTxt,
+} from './checks/hardening';
 import { checkBreaches } from './checks/breaches';
 import {
   analyzeBrowserCookies,
@@ -105,6 +111,7 @@ export async function runScan(
         const finding = mixedContentFinding(await pages, locale);
         return finding ? [finding] : [];
       }),
+      guard('ssl.caa', 'ssl', async () => [await checkCaa(domain, deps.dns, locale)]),
     ]).then((parts) => parts.flat()),
     headers: Promise.all([
       guard('headers.fetch', 'headers', async () => checkHeaders(await home, locale)),
@@ -114,10 +121,23 @@ export async function runScan(
         const finding = await checkCms(page, { fetch: fetcher, locale });
         return finding ? [finding] : [];
       }),
+      guard('headers.security_txt', 'headers', async () => {
+        const page = await home.catch(() => null);
+        if (!page) return [];
+        return [await checkSecurityTxt(page, { fetch: fetcher, now: deps.now }, locale)];
+      }),
+      guard('headers.cookie_flags', 'headers', async () => {
+        const page = await home.catch(() => null);
+        const finding = page && checkCookieFlags(page, locale);
+        return finding ? [finding] : [];
+      }),
     ]).then((parts) => parts.flat()),
     email: Promise.all([
       guard('email.dns', 'email', () => checkEmailDns(domain, deps.dns, locale)),
       guard('email.exposed', 'email', async () => [analyzeEmailExposure(await pages, locale)]),
+      guard('email.transport', 'email', () =>
+        checkMailTransport(domain, { dns: deps.dns, fetch: fetcher }, locale),
+      ),
     ]).then((parts) => parts.flat()),
     privacy: Promise.all([
       guard('privacy.scan', 'privacy', async () => checkPrivacy(await home, await pages, locale)),

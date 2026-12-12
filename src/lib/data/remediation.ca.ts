@@ -115,6 +115,34 @@ export const REMEDIATION_CA: Record<RemediationId, readonly string[]> = {
     'Google Workspace: Consola d\'administració → Gmail → "Autenticar el correu electrònic". Microsoft 365: Defender → "DKIM".',
     'cPanel: "Correu electrònic" → "Lliurament del correu". Plesk: "Configuració de correu" → "Fer servir DKIM".',
   ],
+  'ssl.caa': [
+    'Afegeix al DNS del teu domini un registre CAA amb l\'autoritat que emet el teu certificat, per exemple: 0 issue "letsencrypt.org".',
+    "Si en fas servir diverses (p. ex. Let's Encrypt i la del teu CDN), afegeix un registre CAA per a cadascuna. Mira l'emissor del certificat a l'apartat SSL.",
+    'Opcional: afegeix 0 iodef "mailto:seguretat@eldomini.cat" perquè t\'avisin si algú ho intenta.',
+    'Cloudflare, IONOS, OVH i la majoria de panells DNS admeten el tipus CAA; si el teu no, demana-ho al proveïdor.',
+  ],
+  'email.mta_sts': [
+    'Publica la política a https://mta-sts.eldomini.cat/.well-known/mta-sts.txt (amb certificat vàlid) amb: version: STSv1, mode: testing, una línia "mx:" per servidor de correu i max_age: 604800.',
+    'Afegeix el registre TXT _mta-sts.eldomini.cat amb "v=STSv1; id=20260101" (canvia l\'id cada vegada que modifiquis la política).',
+    "Després d'unes setmanes sense problemes als informes TLS-RPT, canvia a mode: enforce.",
+    "Google Workspace i Microsoft 365 ho admeten; la política l'has d'allotjar tu (serveix un allotjament estàtic gratuït).",
+  ],
+  'email.tls_rpt': [
+    'Afegeix el registre TXT _smtp._tls.eldomini.cat amb: v=TLSRPTv1; rua=mailto:tls-reports@eldomini.cat',
+    "Crea aquesta bústia (o fes servir un servei d'informes) per rebre els avisos diaris dels grans proveïdors.",
+  ],
+  'headers.security_txt': [
+    "Crea el fitxer /.well-known/security.txt (text pla) amb almenys: Contact: mailto:seguretat@eldomini.cat i Expires: amb una data de d'aquí a menys d'un any.",
+    'Opcional: Preferred-Languages: ca, es, en i Policy: amb un enllaç a com tractes els avisos.',
+    'Posa un recordatori per renovar la data "Expires" abans que caduqui.',
+    "WordPress: hi ha plugins que el generen; a qualsevol allotjament n'hi ha prou de pujar el fitxer a la carpeta .well-known.",
+  ],
+  'headers.cookie_flags': [
+    'Afegeix "Secure" a totes les galetes (només viatgen per https) i "HttpOnly" a les de sessió (els scripts no les poden llegir).',
+    'Fixa "SameSite=Lax" (o "Strict" a les de sessió) per frenar els atacs des d\'altres webs.',
+    'PHP: session.cookie_secure = 1, session.cookie_httponly = 1 i session.cookie_samesite = "Lax" a php.ini.',
+    'WordPress i la majoria de botigues ho fan sols amb https: si no, revisa els plugins que creen aquestes galetes.',
+  ],
   'email.exposed': [
     "Fes servir un formulari de contacte en lloc de mostrar l'adreça, o mostra només una bústia genèrica (info@, contacte@).",
     'Cloudflare (pla gratuït): activa "Email Address Obfuscation" a "Scrape Shield".',

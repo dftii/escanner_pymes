@@ -1,10 +1,11 @@
-import type { MxRecord } from 'node:dns';
+import type { CaaRecord, MxRecord } from 'node:dns';
 import { Resolver } from 'node:dns/promises';
 
 /** Lo que necesitan los checks de correo. Inyectable para tests. */
 export type DnsClient = {
   resolveMx(name: string): Promise<MxRecord[]>;
   resolveTxt(name: string): Promise<string[][]>;
+  resolveCaa(name: string): Promise<CaaRecord[]>;
 };
 
 /**
@@ -20,6 +21,7 @@ export function createDnsClient(env: Record<string, string | undefined> = proces
   return {
     resolveMx: (name) => resolver.resolveMx(name),
     resolveTxt: (name) => resolver.resolveTxt(name),
+    resolveCaa: (name) => resolver.resolveCaa(name),
   };
 }
 
@@ -33,6 +35,16 @@ export const isNoRecord = (error: unknown): boolean =>
 export async function txtRecords(dns: DnsClient, name: string): Promise<string[]> {
   try {
     return (await dns.resolveTxt(name)).map((chunks) => chunks.join(''));
+  } catch (error) {
+    if (isNoRecord(error)) return [];
+    throw error;
+  }
+}
+
+/** Registros CAA. Vacío si no hay. */
+export async function caaRecords(dns: DnsClient, name: string): Promise<CaaRecord[]> {
+  try {
+    return await dns.resolveCaa(name);
   } catch (error) {
     if (isNoRecord(error)) return [];
     throw error;

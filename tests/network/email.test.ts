@@ -63,3 +63,27 @@ describe('API de versiones de WordPress', () => {
     expect(await latestWordPress()).toMatch(/^\d+\.\d+/);
   });
 });
+
+describe('comprobaciones de refuerzo con DNS y webs reales', () => {
+  it('google.com: CAA que limita las autoridades', async () => {
+    const { checkCaa } = await import('@/lib/checks/hardening');
+    const f = await checkCaa('www.google.com');
+    expect(f).toMatchObject({ id: 'ssl.caa', status: 'ok' });
+    expect(f.detail).toContain('pki.goog');
+  });
+
+  it('gmail.com: MTA-STS en enforce que cubre sus MX, y TLS-RPT', async () => {
+    const { checkMailTransport } = await import('@/lib/checks/hardening');
+    const f = byId(await checkMailTransport('gmail.com'));
+    expect(f['email.mta_sts']).toMatchObject({ status: 'ok', evidence: { mode: 'enforce' } });
+    expect(f['email.tls_rpt']).toMatchObject({ status: 'ok' });
+    expect(f['email.bimi']?.status).not.toBe('error');
+  });
+
+  it('github.com: publica security.txt con contacto', async () => {
+    const { checkSecurityTxt } = await import('@/lib/checks/hardening');
+    const f = await checkSecurityTxt({ url: 'https://github.com/' });
+    expect(['ok', 'warning', 'info']).toContain(f.status);
+    expect(f.evidence).toHaveProperty('contact');
+  });
+});

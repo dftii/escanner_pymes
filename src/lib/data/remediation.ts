@@ -125,6 +125,34 @@ export const REMEDIATION = {
     'Google Workspace: Consola de administración → Gmail → "Autenticar correo electrónico". Microsoft 365: Defender → "DKIM".',
     'cPanel: "Correo electrónico" → "Entregabilidad del correo". Plesk: "Configuración de correo" → "Usar DKIM".',
   ],
+  'ssl.caa': [
+    'Añade en el DNS de tu dominio un registro CAA con la autoridad que emite tu certificado, por ejemplo: 0 issue "letsencrypt.org".',
+    "Si usas varias (p. ej. Let's Encrypt y la de tu CDN), añade un registro CAA por cada una. Mira el emisor de tu certificado en el apartado SSL.",
+    'Opcional: añade 0 iodef "mailto:seguridad@tudominio.es" para que te avisen si alguien lo intenta.',
+    'Cloudflare, IONOS, OVH y la mayoría de paneles DNS permiten el tipo CAA; si el tuyo no, pídeselo al proveedor.',
+  ],
+  'email.mta_sts': [
+    'Publica la política en https://mta-sts.tudominio.es/.well-known/mta-sts.txt (con certificado válido) con: version: STSv1, mode: testing, una línea "mx:" por servidor de correo y max_age: 604800.',
+    'Añade el registro TXT _mta-sts.tudominio.es con "v=STSv1; id=20260101" (cambia el id cada vez que modifiques la política).',
+    'Tras unas semanas sin problemas en los informes TLS-RPT, cambia a mode: enforce.',
+    'Google Workspace y Microsoft 365 lo admiten; la política la tienes que alojar tú (sirve un hosting estático gratuito).',
+  ],
+  'email.tls_rpt': [
+    'Añade el registro TXT _smtp._tls.tudominio.es con: v=TLSRPTv1; rua=mailto:tls-reports@tudominio.es',
+    'Crea ese buzón (o usa un servicio de informes) para recibir los avisos diarios de los grandes proveedores.',
+  ],
+  'headers.security_txt': [
+    'Crea el archivo /.well-known/security.txt (texto plano) con al menos: Contact: mailto:seguridad@tudominio.es y Expires: con una fecha de dentro de menos de un año.',
+    'Opcional: Preferred-Languages: es, en y Policy: con un enlace a cómo tratas los avisos.',
+    'Pon un recordatorio para renovar la fecha "Expires" antes de que caduque.',
+    'WordPress: hay plugins que lo generan; en cualquier hosting basta con subir el archivo a la carpeta .well-known.',
+  ],
+  'headers.cookie_flags': [
+    'Añade "Secure" a todas las cookies (solo viajan por https) y "HttpOnly" a las de sesión (los scripts no pueden leerlas).',
+    'Fija "SameSite=Lax" (o "Strict" en las de sesión) para frenar los ataques desde otras webs.',
+    'PHP: session.cookie_secure = 1, session.cookie_httponly = 1 y session.cookie_samesite = "Lax" en php.ini.',
+    'WordPress y la mayoría de tiendas lo hacen solos con https: si no, revisa los plugins que crean esas cookies.',
+  ],
   'email.exposed': [
     'Usa un formulario de contacto en lugar de mostrar la dirección, o muestra solo un buzón genérico (info@, contacto@).',
     'Cloudflare (plan gratis): activa "Email Address Obfuscation" en "Scrape Shield".',

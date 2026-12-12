@@ -115,6 +115,34 @@ export const REMEDIATION_EN: Record<RemediationId, readonly string[]> = {
     'Google Workspace: Admin console → Gmail → "Authenticate email". Microsoft 365: Defender → "DKIM".',
     'cPanel: "Email" → "Email Deliverability". Plesk: "Mail Settings" → "Use DKIM".',
   ],
+  'ssl.caa': [
+    'Add a CAA record to your domain\'s DNS with the authority that issues your certificate, for example: 0 issue "letsencrypt.org".',
+    "If you use several (e.g. Let's Encrypt and your CDN's), add one CAA record for each. See your certificate's issuer in the SSL section.",
+    'Optional: add 0 iodef "mailto:security@yourdomain.com" to be told if someone tries.',
+    'Cloudflare, IONOS, OVH and most DNS panels support the CAA type; if yours does not, ask the provider.',
+  ],
+  'email.mta_sts': [
+    'Publish the policy at https://mta-sts.yourdomain.com/.well-known/mta-sts.txt (with a valid certificate) containing: version: STSv1, mode: testing, one "mx:" line per mail server and max_age: 604800.',
+    'Add the TXT record _mta-sts.yourdomain.com with "v=STSv1; id=20260101" (change the id every time you change the policy).',
+    'After a few weeks without problems in the TLS-RPT reports, switch to mode: enforce.',
+    'Google Workspace and Microsoft 365 support it; you host the policy yourself (free static hosting is enough).',
+  ],
+  'email.tls_rpt': [
+    'Add the TXT record _smtp._tls.yourdomain.com with: v=TLSRPTv1; rua=mailto:tls-reports@yourdomain.com',
+    'Create that mailbox (or use a reporting service) to receive the daily reports from the big providers.',
+  ],
+  'headers.security_txt': [
+    'Create the file /.well-known/security.txt (plain text) with at least: Contact: mailto:security@yourdomain.com and Expires: with a date less than a year away.',
+    'Optional: Preferred-Languages: en and Policy: with a link to how you handle reports.',
+    'Set a reminder to renew the "Expires" date before it runs out.',
+    'WordPress: there are plugins that generate it; on any hosting, uploading the file to the .well-known folder is enough.',
+  ],
+  'headers.cookie_flags': [
+    'Add "Secure" to every cookie (sent over https only) and "HttpOnly" to session cookies (scripts cannot read them).',
+    'Set "SameSite=Lax" (or "Strict" for session cookies) to block attacks from other websites.',
+    'PHP: session.cookie_secure = 1, session.cookie_httponly = 1 and session.cookie_samesite = "Lax" in php.ini.',
+    'WordPress and most shops do this on their own over https: if not, check the plugins that set those cookies.',
+  ],
   'email.exposed': [
     'Use a contact form instead of showing the address, or show only a generic mailbox (info@, contact@).',
     'Cloudflare (free plan): enable "Email Address Obfuscation" under "Scrape Shield".',

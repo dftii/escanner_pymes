@@ -2,9 +2,9 @@
 
 Herramienta web para que un negocio local escriba su dominio y reciba, en menos de 20 segundos, un informe claro y sin tecnicismos sobre:
 
-1. **Certificado SSL/TLS**: validez, emisor, días hasta la caducidad, cadena, nombre, versión de TLS y redirección de HTTP a HTTPS.
-2. **Cabeceras de seguridad**: HSTS, CSP, `X-Content-Type-Options`, `X-Frame-Options`/`frame-ancestors`, `Referrer-Policy`, `Permissions-Policy` y las cabeceras que revelan demasiado.
-3. **Correo y suplantación**: emails expuestos en la web, MX, SPF, DMARC y DKIM.
+1. **Certificado SSL/TLS**: validez, emisor, días hasta la caducidad, cadena, nombre, versión de TLS, redirección de HTTP a HTTPS y quién puede emitir certificados (CAA).
+2. **Cabeceras de seguridad**: HSTS, CSP, `X-Content-Type-Options`, `X-Frame-Options`/`frame-ancestors`, `Referrer-Policy`, `Permissions-Policy`, las cabeceras que revelan demasiado, `security.txt` y los atributos de las cookies.
+3. **Correo y suplantación**: emails expuestos en la web, MX, SPF, DMARC, DKIM, MTA-STS, TLS-RPT y BIMI.
 4. **Cookies y RGPD (orientativo)**: cookies y scripts de terceros antes del consentimiento, banner/CMP y enlaces a la política de privacidad, la de cookies y el aviso legal (LSSI-CE).
 
 > Los resultados sobre RGPD y cookies son orientativos y no sustituyen el asesoramiento legal.
@@ -205,6 +205,19 @@ Cada hallazgo tiene `id`, `category`, `status` (`ok`, `warning`, `fail`, `info`,
 | `ssl.redirect`      | `http://` lleva a `https://`                                                                                                                                                                                    |
 
 **Cabeceras de seguridad** (`src/lib/checks/headers.ts`): HSTS (con un mínimo de 6 meses), CSP (avisa si permite `'unsafe-inline'` sin nonce), `X-Content-Type-Options`, protección frente a incrustación (`X-Frame-Options` o `frame-ancestors`), `Referrer-Policy`, `Permissions-Policy` y cabeceras que revelan versiones (`Server`, `X-Powered-By`…).
+
+**Comprobaciones de refuerzo** (`src/lib/checks/hardening.ts`): cierran puertas, pero no son fallos graves; si faltan son `info` con pasos (restan poco).
+
+| id                     | Peso | Qué revisa                                                                                                                                                    |
+| ---------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ssl.caa`              | 1    | Registros CAA del dominio o de sus padres hasta el principal (RFC 8659); cuenta si limitan `issue`/`issuewild`                                                |
+| `headers.security_txt` | 0.5  | `/.well-known/security.txt` en texto plano con `Contact` y `Expires` vigente (RFC 9116). Aviso si ha caducado; se descarta el HTML que devuelven algunas webs |
+| `headers.cookie_flags` | 1    | Cookies del servidor: `Secure` en https, `HttpOnly` en las de sesión (no en las anti-CSRF) y `SameSite`. Sin cookies no aparece                               |
+| `email.mta_sts`        | 1    | TXT `_mta-sts` y la política en `https://mta-sts.<dominio>/.well-known/mta-sts.txt` (sin redirecciones): modo y que cubra todos los MX. Solo si hay correo    |
+| `email.tls_rpt`        | 0.5  | TXT `_smtp._tls` con `v=TLSRPTv1` y `rua`. Solo si hay correo                                                                                                 |
+| `email.bimi`           | 0    | TXT `default._bimi`: informativo, no puntúa                                                                                                                   |
+
+La propia web publica su `security.txt` (`src/app/.well-known/security.txt/route.ts`) con el email de `LEGAL_EMAIL` (si está) y los avisos privados de GitHub.
 
 **Gestor de contenidos** (`src/lib/checks/cms.ts`, `headers.cms`, peso 3): WordPress, Joomla o Drupal y su versión, vistos en la home (`meta generator`, `X-Generator`, `?ver=` de `/wp-includes/` sin contar jQuery), sin pedir rutas extra a la web. WordPress se compara con la API oficial (`api.wordpress.org`, caché de 6 h): fallo si va 2 o más ramas por detrás, aviso con una rama o un parche pendiente, informativo si está al día o no se ve la versión. Drupal anterior al 10: fallo (sin soporte). Si la API no responde, se informa sin juzgar la versión.
 
