@@ -1,4 +1,5 @@
 import type { DnsRecordSuggestion } from './dnsRecords';
+import type { ConfigSnippet } from './snippets';
 
 /** Categorías del informe. */
 export type Category = 'ssl' | 'headers' | 'email' | 'privacy';
@@ -28,6 +29,8 @@ export type Finding = {
   evidence?: Record<string, unknown>;
   /** Registros DNS recomendados para copiar y pegar (SPF, DMARC…). */
   records?: DnsRecordSuggestion[];
+  /** Configuración del servidor para copiar (cabeceras), según la plataforma. */
+  snippets?: ConfigSnippet[];
 };
 
 /** Orden de las categorías en el informe. */

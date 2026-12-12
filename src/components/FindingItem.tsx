@@ -5,6 +5,7 @@ import { StatusBadge } from './Badges';
 import { legalDisclaimer, legalFor } from '@/lib/data/legal';
 import { findingAnchor } from './ActionPlan';
 import { DnsRecords } from './DnsRecords';
+import { ConfigSnippets } from './ConfigSnippets';
 import { GlossaryText } from './Glossary';
 import { useLocale, useUi } from './LocaleProvider';
 
@@ -59,6 +60,9 @@ export function FindingItem({ finding }: { finding: Finding }) {
           )}
           {finding.records && finding.records.length > 0 && (
             <DnsRecords records={finding.records} />
+          )}
+          {finding.snippets && finding.snippets.length > 0 && (
+            <ConfigSnippets snippets={finding.snippets} />
           )}
           {finding.fix.length > 0 && (
             <div>

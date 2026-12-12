@@ -4,6 +4,7 @@ import { formatDateTime } from './labels';
 import type { ReportData } from './report';
 import { scoreReport } from './scoring';
 import { DEFAULT_SITE_URL } from './site';
+import { PLATFORM_NAMES } from './snippets';
 
 /**
  * "Enviar a mi informático": el informe convertido en una lista de tareas
@@ -113,6 +114,16 @@ function itemMarkdown(n: number, { finding: f, effort }: ActionItem, locale: Loc
         '```',
       );
     }
+  }
+  for (const s of f.snippets ?? []) {
+    lines.push(
+      '',
+      `**${PLATFORM_NAMES[s.platform]} · ${s.file}:**`,
+      '```' + s.language,
+      s.code,
+      '```',
+    );
+    if (s.note) lines.push(s.note);
   }
   const evidence = Object.entries(f.evidence ?? {}).filter(
     ([, v]) => v !== undefined && v !== null,

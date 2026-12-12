@@ -1,5 +1,6 @@
 import { fixFor } from '../data/remediation';
 import { messages, type Locale } from '../i18n';
+import { detectPlatforms, snippetsFor } from '../snippets';
 import type { Finding } from '../types';
 
 /** Lo mínimo que necesita el check: la URL final y sus cabeceras. */
@@ -217,7 +218,8 @@ export function checkHeaders(page: PageResponse, locale: Locale = 'es'): Finding
   const h = page.headers;
   const https = page.url.startsWith('https:');
   const csp = h.get('content-security-policy');
-  return [
+  const platforms = detectPlatforms(h);
+  const findings = [
     hsts(h.get('strict-transport-security'), https, m, locale),
     contentSecurityPolicy(csp, h.get('content-security-policy-report-only'), m, locale),
     nosniff(h.get('x-content-type-options'), m, locale),
@@ -226,6 +228,12 @@ export function checkHeaders(page: PageResponse, locale: Locale = 'es'): Finding
     permissions(h.get('permissions-policy'), m, locale),
     disclosure(h, m, locale),
   ];
+  // Solo lo que hay que cambiar lleva la configuración para copiar.
+  return findings.map((f) => {
+    if (f.fix.length === 0 || f.status === 'ok') return f;
+    const snippets = snippetsFor(f.id, platforms, locale);
+    return snippets.length > 0 ? { ...f, snippets } : f;
+  });
 }
 
 function hsts(value: string | null, https: boolean, m: M, locale: Locale): Finding {

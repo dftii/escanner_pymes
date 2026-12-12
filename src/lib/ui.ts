@@ -73,6 +73,9 @@ export const UI = messages({
     copySummary: 'Copiar resumen',
     copyLink: 'Copiar enlace',
     sendEmail: 'Enviar por email',
+    snippetTitle: 'Configuración lista para copiar',
+    snippetDetected: (p: string) => `Tu web parece servida con ${p}. Pégalo en:`,
+    snippetUnknown: 'No sabemos qué servidor usas: elige el tuyo. Pégalo en:',
     techTitle: 'Enviar a mi informático',
     techLead:
       'Las tareas ordenadas por prioridad, con los pasos, los registros DNS y los datos técnicos. Elige cómo mandárselas.',
@@ -236,6 +239,9 @@ export const UI = messages({
     copySummary: 'Copiar el resum',
     copyLink: "Copiar l'enllaç",
     sendEmail: 'Enviar per correu',
+    snippetTitle: 'Configuració a punt per copiar',
+    snippetDetected: (p: string) => `Sembla que el teu web se serveix amb ${p}. Enganxa-ho a:`,
+    snippetUnknown: 'No sabem quin servidor fas servir: tria el teu. Enganxa-ho a:',
     techTitle: 'Enviar al meu informàtic',
     techLead:
       'Les tasques ordenades per prioritat, amb els passos, els registres DNS i les dades tècniques. Tria com enviar-les-hi.',
@@ -391,6 +397,9 @@ export const UI = messages({
     copySummary: 'Copy summary',
     copyLink: 'Copy link',
     sendEmail: 'Send by email',
+    snippetTitle: 'Configuration ready to copy',
+    snippetDetected: (p: string) => `Your website seems to be served by ${p}. Paste it into:`,
+    snippetUnknown: 'We cannot tell which server you use: pick yours. Paste it into:',
     techTitle: 'Send to my IT person',
     techLead:
       'The tasks sorted by priority, with the steps, DNS records and technical data. Choose how to send them.',

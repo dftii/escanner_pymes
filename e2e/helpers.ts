@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import type { ReportData } from '@/lib/report';
 import type { Finding } from '@/lib/types';
+import { snippetsFor } from '@/lib/snippets';
 
 export const finding = (
   id: string,
@@ -29,6 +30,7 @@ export const SAMPLE = [
   finding('ssl.expiry', 'ssl', 'ok'),
   finding('headers.hsts', 'headers', 'warning', {
     detail: 'Falta HSTS: el navegador podría conectarse sin cifrar.',
+    snippets: snippetsFor('headers.hsts', ['nginx', 'apache']),
   }),
   finding('email.spf', 'email', 'ok'),
   finding('email.dmarc', 'email', 'fail', {

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { ReportData } from './report';
+import { PLATFORMS } from './snippets';
 
 /**
  * Validación estricta de un informe que viene de fuera del servidor
@@ -17,6 +18,14 @@ const recordSchema = z.object({
   label: text(200).optional(),
 });
 
+const snippetSchema = z.object({
+  platform: z.enum(PLATFORMS),
+  file: text(80),
+  language: z.enum(['nginx', 'apache', 'json', 'text', 'xml']),
+  code: text(4000),
+  note: text(1000).optional(),
+});
+
 const findingSchema = z.object({
   id: text(80),
   category: z.enum(['ssl', 'headers', 'email', 'privacy']),
@@ -27,6 +36,7 @@ const findingSchema = z.object({
   fix: z.array(text(1000)).max(20),
   evidence: z.record(z.string(), z.unknown()).optional(),
   records: z.array(recordSchema).max(5).optional(),
+  snippets: z.array(snippetSchema).max(6).optional(),
 });
 
 const reportSchema = z.object({

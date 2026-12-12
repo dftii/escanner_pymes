@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { DnsRecordSuggestion } from '@/lib/dnsRecords';
 import { useUi } from './LocaleProvider';
 
-function CopyButton({ text, what }: { text: string; what: string }) {
+export function CopyButton({ text, what }: { text: string; what: string }) {
   const t = useUi();
   const [state, setState] = useState<'idle' | 'ok' | 'error'>('idle');
   return (

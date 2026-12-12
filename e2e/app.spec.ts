@@ -441,3 +441,22 @@ test('enviar a mi informático: WhatsApp, correo y Markdown', async ({ page, con
   expect(md).toContain('# Tareas de seguridad para minegocio.es');
   expect(md).toContain('`email.dmarc`');
 });
+
+test('configuración de cabeceras por plataforma, con pestañas', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await mockScan(page, () => report('minegocio.es', SAMPLE));
+  await page.goto('/');
+  await scan(page, 'minegocio.es');
+  const item = page.locator('#f-headers-hsts');
+  await expect(item.getByText('Configuración lista para copiar')).toBeVisible();
+  await expect(item.getByRole('tab', { name: 'Nginx' })).toHaveAttribute('aria-selected', 'true');
+  await expect(item.locator('pre')).toContainText('add_header Strict-Transport-Security');
+
+  await item.getByRole('tab', { name: 'Apache / LiteSpeed' }).click();
+  await expect(item.locator('pre')).toContainText('Header always set Strict-Transport-Security');
+  await expect(item.locator('code').filter({ hasText: /^\.htaccess$/ })).toBeVisible();
+  await item.getByRole('button', { name: /Copiar/ }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+    'Header always set Strict-Transport-Security',
+  );
+});
